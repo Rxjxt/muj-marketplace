@@ -1,8 +1,4 @@
-const mongoose = require('mongoose');
-const dns = require('dns');
-
-// Force usage of Google DNS
-dns.setServers(['8.8.8.8']);
+const mongoose = require("mongoose");
 
 const connectDB = async () => {
     try {

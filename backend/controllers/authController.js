@@ -169,4 +169,80 @@ const verifyOTP = asyncHandler(async (req, res) => {
     });
 });
 
-module.exports = { registerUser, loginUser, updateUserProfile, verifyOTP };
+// @desc    Send password reset OTP to email
+// @route   POST /api/auth/forgot-password
+// @access  Public
+const forgotPassword = asyncHandler(async (req, res) => {
+    const { email } = req.body;
+
+    const user = await User.findOne({ email });
+
+    if (!user) {
+        res.status(404);
+        throw new Error("No account found with that email address");
+    }
+
+    if (!user.isVerified) {
+        res.status(401);
+        throw new Error("Account is not verified yet");
+    }
+
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    const otpExpires = new Date(Date.now() + 10 * 60 * 1000); // 10 mins
+
+    user.otp = otp;
+    user.otpExpires = otpExpires;
+    await user.save();
+
+    try {
+        await transporter.sendMail({
+            from: `"Marketplace" <${process.env.EMAIL_USER}>`,
+            to: email,
+            subject: "Password Reset Code - Campus Marketplace",
+            html: `
+                <h2>Password Reset Request</h2>
+                <p>Your password reset code is: <strong>${otp}</strong></p>
+                <p>This code will expire in 10 minutes.</p>
+                <p>If you did not request this, please ignore this email.</p>
+            `,
+        });
+        res.status(200).json({ message: "Password reset OTP sent to email." });
+    } catch (error) {
+        console.error("Email send error:", error);
+        res.status(500);
+        throw new Error("Error sending password reset email");
+    }
+});
+
+// @desc    Reset password using OTP
+// @route   POST /api/auth/reset-password
+// @access  Public
+const resetPasswordWithOTP = asyncHandler(async (req, res) => {
+    const { email, otp, newPassword } = req.body;
+
+    const user = await User.findOne({ email });
+
+    if (!user) {
+        res.status(404);
+        throw new Error("User not found");
+    }
+
+    if (user.otp !== otp || user.otpExpires < Date.now()) {
+        res.status(400);
+        throw new Error("Invalid or expired OTP");
+    }
+
+    if (!newPassword || newPassword.length < 6) {
+        res.status(400);
+        throw new Error("Password must be at least 6 characters");
+    }
+
+    user.password = newPassword;
+    user.otp = undefined;
+    user.otpExpires = undefined;
+    await user.save();
+
+    res.status(200).json({ message: "Password reset successfully. Please log in." });
+});
+
+module.exports = { registerUser, loginUser, updateUserProfile, verifyOTP, forgotPassword, resetPasswordWithOTP };

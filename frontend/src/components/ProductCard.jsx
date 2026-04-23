@@ -1,66 +1,50 @@
 import { Link } from "react-router-dom";
-import { Heart } from "lucide-react";
-import { useAuth } from "../context/AuthContext";
-import api from "../services/api";
+import { motion } from "framer-motion";
 
 const ProductCard = ({ product }) => {
-    const { user } = useAuth(); // Need to access auth to check wishlist? 
-    // Ideally we pass isWishlisted prop or check internal list. 
-    // For now simple alert on wishlist click.
-
-    const handleWishlist = async (e) => {
-        e.preventDefault(); // prevent navigation
-        if (!user) return alert("Please login to save items");
-        try {
-            await api.post("/users/wishlist", { productId: product._id });
-            alert("Wishlist updated!"); // Replace with toast later
-        } catch (err) {
-            console.error(err);
-        }
-    };
-
     return (
-        <div className="bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition border border-gray-200 group">
+        <motion.div
+            whileHover={{ y: -8, scale: 1.02 }}
+            transition={{ type: "spring", stiffness: 300, damping: 20 }}
+            className="bg-white/80 backdrop-blur-md rounded-[1.5rem] border border-gray-100/50 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-[0_20px_40px_rgb(0,0,0,0.08)] transition-all p-4 group"
+        >
+            <Link to={`/product/${product._id}`}>
+                <div className="relative h-56 overflow-hidden rounded-[1rem] bg-gray-100/50">
+                    {product.isBundle && (
+                        <div className="absolute top-3 left-3 z-10 bg-gradient-to-r from-purple-500 to-indigo-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-md flex items-center gap-1 border border-white/20">
+                            📦 BUNDLE DEAL
+                        </div>
+                    )}
+                    <img
+                        src={product.imageUrl || product.image || "https://via.placeholder.com/300"}
+                        alt={product.title}
+                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                    />
+                </div>
 
-            <div className="relative">
-                <img
-                    src={product.imageUrl || product.image} // Fallback for imageUrl
-                    alt={product.title}
-                    className="w-full h-56 object-cover group-hover:scale-105 transition duration-500"
-                />
+                <div className="mt-5 px-1">
+                    <h3 className="text-xl font-bold tracking-tight text-gray-900 truncate group-hover:text-blue-600 transition-colors">
+                        {product.title}
+                    </h3>
 
-                <span className={`absolute top-4 left-4 px-3 py-1 text-sm rounded-full font-medium ${product.condition === "New"
-                    ? "bg-green-100 text-green-600"
-                    : "bg-orange-100 text-orange-600"
-                    }`}>
-                    {product.condition}
-                </span>
+                    <p className="text-gray-500 font-medium text-sm mt-1.5 flex items-center gap-1.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-blue-500"></span> {product.category}
+                    </p>
 
-                <button
-                    onClick={handleWishlist}
-                    className="absolute top-4 right-4 bg-white p-2 rounded-full shadow hover:text-red-500 transition"
-                >
-                    <Heart size={18} />
-                </button>
-            </div>
-
-            <div className="p-5">
-                <h2 className="font-semibold text-lg truncate">
-                    {product.title}
-                </h2>
-
-                <p className="text-purple-600 font-bold text-xl mt-3">
-                    ₹{product.price}
-                </p>
-
-                <Link
-                    to={`/product/${product._id}`}
-                    className="block mt-4 text-sm text-purple-600 hover:underline"
-                >
-                    View Details →
-                </Link>
-            </div>
-        </div>
+                    <div className="flex justify-between items-end mt-4">
+                        <div>
+                            <p className="text-xs text-gray-400 font-semibold uppercase tracking-wider mb-1">Price</p>
+                            <p className="font-black text-2xl tracking-tight text-gray-900">
+                                ₹{product.price}
+                            </p>
+                        </div>
+                        <span className="text-xs text-blue-700 bg-blue-50/80 px-3 py-1.5 rounded-full font-bold shadow-sm border border-blue-100/50">
+                            {product.condition}
+                        </span>
+                    </div>
+                </div>
+            </Link>
+        </motion.div>
     );
 };
 

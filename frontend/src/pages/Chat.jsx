@@ -89,14 +89,17 @@ const Chat = () => {
     };
 
     return (
-        <div className="max-w-7xl mx-auto px-4 py-8 h-[calc(100vh-100px)]">
-            <div className="bg-white rounded-3xl shadow-xl overflow-hidden flex h-full border border-gray-200">
+        <div className="max-w-7xl mx-auto px-6 py-12 h-[calc(100vh-80px)]">
+            <div className="bg-white/80 backdrop-blur-2xl rounded-[2.5rem] shadow-[0_12px_40px_rgba(0,0,0,0.06)] overflow-hidden flex h-full border border-white/60 relative">
+                {/* Decorative background blobs */}
+                <div className="absolute top-0 right-0 w-96 h-96 bg-blue-400/10 rounded-full blur-[100px] pointer-events-none -z-10"></div>
+                <div className="absolute bottom-0 left-0 w-96 h-96 bg-purple-400/10 rounded-full blur-[100px] pointer-events-none -z-10"></div>
 
                 {/* Sidebar - Conversations List */}
-                <div className={`w-full md:w-1/3 border-r border-gray-200 flex flex-col ${activeChat ? 'hidden md:flex' : 'flex'}`}>
-                    <div className="p-6 border-b border-gray-200 bg-gray-50">
-                        <h2 className="text-2xl font-bold text-gray-800 flex items-center gap-2">
-                            <MessageSquare className="text-purple-600" /> Messages
+                <div className={`w-full md:w-[380px] border-r border-gray-100/60 flex flex-col bg-white/40 ${activeChat ? 'hidden md:flex' : 'flex'}`}>
+                    <div className="p-8 border-b border-gray-100/60 flex items-center justify-between">
+                        <h2 className="text-3xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-br from-gray-900 via-gray-800 to-gray-500 flex items-center gap-2">
+                            Messages
                         </h2>
                     </div>
 
@@ -113,15 +116,15 @@ const Chat = () => {
                                 <div
                                     key={chat._id}
                                     onClick={() => setActiveChat(chat)}
-                                    className={`p-4 border-b border-gray-100 cursor-pointer hover:bg-gray-50 transition ${activeChat?._id === chat._id ? "bg-purple-50" : ""}`}
+                                    className={`p-5 border-b border-gray-100/50 cursor-pointer transition-all hover:bg-white/60 ${activeChat?._id === chat._id ? "bg-white shadow-[0_4px_20px_rgba(0,0,0,0.03)] border-l-4 border-l-blue-500" : ""}`}
                                 >
                                     <div className="flex items-center gap-4">
-                                        <div className="w-12 h-12 rounded-full bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center text-white font-bold text-lg">
+                                        <div className="w-14 h-14 rounded-full bg-gradient-to-br from-blue-100 to-blue-50 border border-white shadow-sm flex items-center justify-center text-blue-600 font-bold text-xl">
                                             {chat.name.charAt(0)}
                                         </div>
                                         <div className="flex-1 min-w-0">
-                                            <h3 className="font-semibold text-gray-900 truncate">{chat.name}</h3>
-                                            <p className="text-sm text-gray-500 truncate">{chat.lastMessage}</p>
+                                            <h3 className="font-bold text-gray-900 truncate tracking-tight">{chat.name}</h3>
+                                            <p className="text-sm font-medium text-gray-500 truncate mt-0.5 opacity-80">{chat.lastMessage}</p>
                                         </div>
                                     </div>
                                 </div>
@@ -131,40 +134,43 @@ const Chat = () => {
                 </div>
 
                 {/* Main Chat Area */}
-                <div className={`w-full md:w-2/3 flex flex-col ${!activeChat ? 'hidden md:flex' : 'flex'}`}>
+                <div className={`w-full md:flex-1 flex flex-col bg-transparent ${!activeChat ? 'hidden md:flex' : 'flex'}`}>
                     {activeChat ? (
                         <>
                             {/* Chat Header */}
-                            <div className="p-4 border-b border-gray-200 flex items-center gap-4 bg-gray-50">
+                            <div className="p-6 border-b border-gray-100/60 flex items-center gap-4 bg-white/40 backdrop-blur-md z-10 sticky top-0">
                                 <button
                                     onClick={() => setActiveChat(null)}
-                                    className="md:hidden text-gray-500"
+                                    className="md:hidden text-gray-500 bg-white p-2 rounded-full shadow-sm border border-gray-100"
                                 >
-                                    ← Back
+                                    ←
                                 </button>
-                                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center text-white font-bold">
+                                <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-100 to-blue-50 border border-white shadow-sm flex items-center justify-center text-blue-600 font-bold text-lg">
                                     {activeChat.name.charAt(0)}
                                 </div>
                                 <div>
-                                    <h3 className="font-bold text-gray-900 dark:text-white">{activeChat.name}</h3>
-                                    <p className="text-xs text-green-500 font-medium">Online</p>
+                                    <h3 className="font-black text-xl text-gray-900 tracking-tight">{activeChat.name}</h3>
+                                    <p className="text-xs text-emerald-600 font-bold tracking-widest uppercase flex items-center gap-1 mt-0.5">
+                                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)] animate-pulse"></span>
+                                        Online
+                                    </p>
                                 </div>
                             </div>
 
                             {/* Messages List */}
-                            <div className="flex-1 overflow-y-auto p-6 space-y-4 bg-gray-50/50 dark:bg-gray-900/50">
+                            <div className="flex-1 overflow-y-auto p-8 space-y-6 no-scrollbar relative z-0">
                                 {messages.map((msg, index) => {
                                     const isMe = msg.sender._id === user._id;
                                     return (
                                         <div key={index} className={`flex ${isMe ? "justify-end" : "justify-start"}`}>
                                             <div
-                                                className={`max-w-[75%] px-5 py-3 rounded-2xl shadow-sm ${isMe
-                                                    ? "bg-purple-600 text-white rounded-tr-none"
-                                                    : "bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-700 rounded-tl-none"
+                                                className={`max-w-[70%] px-6 py-4 shadow-sm ${isMe
+                                                    ? "bg-gradient-to-br from-blue-600 to-indigo-600 text-white rounded-3xl rounded-tr-sm shadow-[0_8px_20px_rgba(59,130,246,0.2)]"
+                                                    : "bg-white/80 backdrop-blur-xl text-gray-800 border border-white/60 rounded-3xl rounded-tl-sm shadow-[0_8px_20px_rgba(0,0,0,0.03)]"
                                                     }`}
                                             >
-                                                <p>{msg.content}</p>
-                                                <p className={`text-[10px] mt-1 ${isMe ? "text-purple-200" : "text-gray-400"}`}>
+                                                <p className="text-[15px] leading-relaxed font-medium">{msg.content}</p>
+                                                <p className={`text-[10px] font-bold mt-2 text-right ${isMe ? "text-blue-200" : "text-gray-400"}`}>
                                                     {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                                                 </p>
                                             </div>
@@ -175,26 +181,29 @@ const Chat = () => {
                             </div>
 
                             {/* Input Area */}
-                            <form onSubmit={handleSendMessage} className="p-4 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 flex gap-4">
+                            <form onSubmit={handleSendMessage} className="p-6 bg-white/40 backdrop-blur-xl border-t border-gray-100/60 flex gap-4 relative z-10 m-4 rounded-[2rem] shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
                                 <input
                                     type="text"
                                     value={newMessage}
                                     onChange={(e) => setNewMessage(e.target.value)}
-                                    placeholder="Type a message..."
-                                    className="flex-1 bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-white px-6 py-3 rounded-full outline-none focus:ring-2 focus:ring-purple-500 transition"
+                                    placeholder="Message..."
+                                    className="flex-1 bg-white/70 backdrop-blur-md border border-white text-gray-900 px-8 py-4 rounded-full outline-none focus:ring-4 focus:ring-blue-500/10 transition-all font-medium placeholder-gray-400"
                                 />
                                 <button
                                     type="submit"
-                                    className="bg-purple-600 text-white p-3 rounded-full hover:bg-purple-700 transition shadow-lg hover:shadow-purple-500/30"
+                                    className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white w-14 h-14 rounded-full flex items-center justify-center hover:scale-105 transition-transform shadow-[0_8px_20px_rgba(59,130,246,0.3)] flex-shrink-0"
                                 >
-                                    <Send size={20} />
+                                    <Send size={20} className="ml-1" />
                                 </button>
                             </form>
                         </>
                     ) : (
-                        <div className="flex-1 flex flex-col items-center justify-center text-gray-400">
-                            <MessageSquare size={64} className="mb-4 opacity-20" />
-                            <p className="text-lg">Select a conversation to start chatting</p>
+                        <div className="flex-1 flex flex-col items-center justify-center text-gray-400 relative z-10">
+                            <div className="w-24 h-24 bg-blue-50 rounded-[2rem] flex items-center justify-center text-blue-200 mb-6 rotate-12 shadow-inner">
+                                <MessageSquare size={48} />
+                            </div>
+                            <p className="text-xl font-bold text-gray-500 tracking-tight">Select a conversation</p>
+                            <p className="text-gray-400 font-medium mt-2">Connecting you securely across campus.</p>
                         </div>
                     )}
                 </div>

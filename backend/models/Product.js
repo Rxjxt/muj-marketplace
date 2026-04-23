@@ -40,14 +40,20 @@ const productSchema = mongoose.Schema(
             enum: ["available", "sold"],
             default: "available",
         },
-        isDeleted: {
+        meetupLocation: {
+            lat: { type: Number },
+            lng: { type: Number },
+            name: { type: String }
+        },
+        isBundle: {
             type: Boolean,
             default: false,
         },
-        deletedAt: {
-            type: Date,
-            default: null,
-        },
+        bundleItems: [
+            {
+                type: String,
+            }
+        ],
     },
     {
         timestamps: true,

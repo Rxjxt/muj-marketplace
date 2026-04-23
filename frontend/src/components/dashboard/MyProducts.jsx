@@ -1,16 +1,22 @@
 import { Trash2, CheckCircle, Edit } from "lucide-react";
 import api from "../../services/api";
 
-const MyProducts = ({ products, refreshProducts }) => {
+const MyProducts = ({ products, setProducts, refreshProducts }) => {
 
     const handleDelete = async (id) => {
         if (!window.confirm("Are you sure you want to delete this listing?")) return;
+
+        // Optimistic update
+        const originalProducts = [...products];
+        setProducts(products.filter(p => p._id !== id));
+
         try {
             await api.delete(`/products/${id}`);
             refreshProducts();
         } catch (error) {
             console.error("Failed to delete", error);
             alert("Failed to delete product");
+            setProducts(originalProducts); // Revert on error
         }
     };
 

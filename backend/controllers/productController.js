@@ -7,6 +7,25 @@ const addProduct = asyncHandler(async (req, res) => {
     const { title, description, price, category, condition } = req.body;
     let hostelBlock = req.body.hostelBlock || req.user.hostelBlock; // Auto-fill from user profile
     let imageUrl = req.body.imageUrl;
+    
+    const isBundle = req.body.isBundle === 'true' || req.body.isBundle === true;
+    let bundleItems = [];
+    if (req.body.bundleItems) {
+        try {
+            bundleItems = typeof req.body.bundleItems === 'string' ? JSON.parse(req.body.bundleItems) : req.body.bundleItems;
+        } catch(e) {
+            console.error("Error parsing bundleItems", e);
+        }
+    }
+
+    let meetupLocation = undefined;
+    if (req.body.meetupLocation) {
+        try {
+            meetupLocation = typeof req.body.meetupLocation === 'string' ? JSON.parse(req.body.meetupLocation) : req.body.meetupLocation;
+        } catch(e) {
+            console.error("Error parsing meetupLocation", e);
+        }
+    }
 
     if (!title || !description || !price || !category || !condition || !hostelBlock) {
         res.status(400);
@@ -41,13 +60,19 @@ const addProduct = asyncHandler(async (req, res) => {
         hostelBlock,
         seller: req.user._id, // from auth middleware
         imageUrl,
+        meetupLocation,
+        isBundle,
+        bundleItems,
     });
+
+    console.log("✅ Product Created:", product);
 
     res.status(201).json(product);
 });
 
 // 📦 GET PRODUCTS WITH FILTERING + PAGINATION
 const getProducts = asyncHandler(async (req, res) => {
+    console.log("🔍 Fetching Products...");
     const page = Number(req.query.page) || 1;
     const limit = Number(req.query.limit) || 6;
 
@@ -75,12 +100,13 @@ const getProducts = asyncHandler(async (req, res) => {
             : {};
 
     const filter = {
-        isDeleted: false,
         status: { $ne: "sold" }, // Filter out sold items
         ...keyword,
         ...category,
         ...priceFilter,
     };
+
+    console.log("🔍 Product Filter:", JSON.stringify(filter, null, 2));
 
     const count = await Product.countDocuments(filter);
 
@@ -89,6 +115,8 @@ const getProducts = asyncHandler(async (req, res) => {
         .limit(limit)
         .skip(limit * (page - 1))
         .sort({ createdAt: -1 });
+
+    console.log(`✅ Found ${products.length} products`);
 
     res.json({
         products,
@@ -113,7 +141,7 @@ const getProductById = asyncHandler(async (req, res) => {
     }
 });
 
-// ❌ DELETE PRODUCT (Soft Delete - Only Owner)
+// ❌ DELETE PRODUCT (Hard Delete - Permanent)
 const deleteProduct = asyncHandler(async (req, res) => {
     const product = await Product.findById(req.params.id);
 
@@ -128,12 +156,10 @@ const deleteProduct = asyncHandler(async (req, res) => {
         throw new Error("Not authorized to delete this product");
     }
 
-    // Soft Delete
-    product.isDeleted = true;
-    product.deletedAt = new Date();
-    await product.save();
+    // Permanent Delete
+    await product.deleteOne();
 
-    res.json({ message: "Product soft-deleted successfully" });
+    res.json({ message: "Product permanently deleted" });
 });
 
 // ✏ UPDATE PRODUCT (Only Owner)

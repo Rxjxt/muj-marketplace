@@ -1,3 +1,11 @@
+const dns = require("dns");
+try {
+    dns.setServers(["8.8.8.8", "8.8.4.4"]); // Force Google DNS
+    console.log("Using Google DNS (8.8.8.8) for resolution");
+} catch (e) {
+    console.log("Could not set custom DNS servers");
+}
+
 const express = require("express");
 const dotenv = require("dotenv");
 dotenv.config(); // Load env vars first
@@ -32,6 +40,8 @@ app.get("/api/protected", protect, (req, res) => {
 app.use("/api/products", productRoutes);
 app.use("/api/users", require("./routes/userRoutes"));
 app.use("/api/chat", require("./routes/chatRoutes"));
+app.use("/api/requests", require("./routes/requestRoutes"));
+app.use("/api/transactions", require("./routes/transactionRoutes"));
 
 const { notFound, errorHandler } = require("./middleware/errorMiddleware");
 

@@ -24,40 +24,32 @@ const Login = () => {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-50 to-blue-50 px-6 transition-colors duration-300">
-            <div className="bg-white w-full max-w-md rounded-3xl shadow-2xl p-10 border border-gray-200 transition-colors duration-300">
+        <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
+            <div className="bg-white w-full max-w-md rounded-2xl shadow-sm border border-gray-100 p-8 md:p-10">
 
-                <div className="flex items-center justify-center gap-3 mb-6">
-                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-600 to-blue-500 flex items-center justify-center text-white text-xl font-bold">
-                        ⬢
-                    </div>
-                    <h1 className="text-2xl font-semibold text-gray-900">
-                        MUJ Marketplace
+                <div className="text-center mb-8">
+                    <h1 className="text-2xl font-semibold text-gray-900 tracking-tight">
+                        Welcome back
                     </h1>
+                    <p className="text-gray-500 mt-2 text-sm">
+                        Enter your credentials to access your account
+                    </p>
                 </div>
-
-                <h2 className="text-3xl font-bold text-center text-gray-900">
-                    Welcome Back
-                </h2>
-
-                <p className="text-center text-gray-500 mt-2 mb-8">
-                    Sign in to your account
-                </p>
 
                 <form onSubmit={handleSubmit} className="space-y-5">
 
                     {/* Email */}
                     <div>
-                        <label className="text-sm font-medium text-gray-700">
-                            Email
+                        <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                            Email address
                         </label>
-                        <div className="mt-2 flex items-center bg-gray-100 rounded-xl px-4 py-3 border border-transparent focus-within:border-purple-500 transition">
-                            <Mail className="text-gray-400 mr-3" size={18} />
+                        <div className="relative">
+                            <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
                             <input
                                 type="email"
                                 required
-                                className="bg-transparent outline-none w-full text-gray-700"
-                                placeholder="your@muj.manipal.edu"
+                                className="w-full bg-white border border-gray-200 rounded-xl pl-10 pr-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-black/5 focus:border-black transition-all"
+                                placeholder="name@example.com"
                                 value={form.email}
                                 onChange={(e) =>
                                     setForm({ ...form, email: e.target.value })
@@ -68,41 +60,48 @@ const Login = () => {
 
                     {/* Password */}
                     <div>
-                        <label className="text-sm font-medium text-gray-700">
+                        <label className="block text-sm font-medium text-gray-700 mb-1.5">
                             Password
                         </label>
-                        <div className="mt-2 flex items-center bg-gray-100 rounded-xl px-4 py-3 border border-transparent focus-within:border-purple-500 transition">
-                            <Lock className="text-gray-400 mr-3" size={18} />
+                        <div className="relative">
+                            <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
                             <input
                                 type="password"
                                 required
-                                className="bg-transparent outline-none w-full text-gray-700"
+                                className="w-full bg-white border border-gray-200 rounded-xl pl-10 pr-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-black/5 focus:border-black transition-all"
                                 placeholder="••••••••"
                                 value={form.password}
                                 onChange={(e) =>
                                     setForm({ ...form, password: e.target.value })
                                 }
                             />
-                            <Eye className="text-gray-400 cursor-pointer hover:text-purple-500 transition" size={18} />
                         </div>
+
+                    <div className="flex justify-end">
+                        <Link to="/forgot-password" className="text-sm text-gray-500 hover:text-black transition-colors">
+                            Forgot password?
+                        </Link>
+                    </div>
                     </div>
 
                     <button
                         type="submit"
                         disabled={loading}
-                        className="w-full mt-4 bg-gradient-to-r from-purple-600 to-blue-500 text-white py-4 rounded-full text-lg font-medium shadow-lg hover:shadow-xl hover:scale-[1.02] transition"
+                        className="w-full bg-black text-white py-3.5 rounded-xl font-medium hover:bg-gray-800 transition-all shadow-sm disabled:opacity-70 disabled:cursor-not-allowed mt-2"
                     >
-                        {loading ? "Signing In..." : "Sign In"}
+                        {loading ? "Signing in..." : "Sign in"}
                     </button>
 
                 </form>
 
-                <p className="text-center text-gray-500 mt-8">
-                    Don't have an account?{" "}
-                    <Link to="/register" className="text-purple-600 font-medium hover:underline">
-                        Sign up
-                    </Link>
-                </p>
+                <div className="mt-8 pt-6 border-t border-gray-50 text-center">
+                    <p className="text-sm text-gray-500">
+                        Don't have an account?{" "}
+                        <Link to="/register" className="text-black font-medium hover:underline">
+                            Create account
+                        </Link>
+                    </p>
+                </div>
             </div>
         </div>
     );
